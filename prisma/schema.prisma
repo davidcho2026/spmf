@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  status      String   @default("진행중")
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks        Task[]
+  wbsItems     WBSItem[]
+  requirements Requirement[]
+}
+
+model Task {
+  id            String    @id @default(cuid())
+  projectId     String
+  code          String
+  name          String
+  phase         String?
+  assignee      String?
+  priority      String    @default("보통")  // 높음, 보통, 낮음
+  status        String    @default("todo")  // done, doing, todo, delay
+  progress      Int       @default(0)
+  startDate     DateTime?
+  endDate       DateTime?
+  description   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  histories TaskHistory[]
+}
+
+model WBSItem {
+  id          String    @id @default(cuid())
+  projectId   String
+  parentId    String?
+  code        String
+  name        String
+  level       Int       @default(1)
+  phase       String?
+  assignee    String?
+  priority    String    @default("보통")
+  status      String    @default("todo")
+  progress    Int       @default(0)
+  startDate     DateTime?
+  endDate       DateTime?
+  planStartDate DateTime?
+  planEndDate   DateTime?
+  description   String?
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  project  Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent   WBSItem?   @relation("WBSChildren", fields: [parentId], references: [id])
+  children WBSItem[]  @relation("WBSChildren")
+  histories WBSHistory[]
+
+  @@index([projectId, sortOrder])
+}
+
+model WBSHistory {
+  id        String   @id @default(cuid())
+  wbsItemId String
+  field     String
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+
+  wbsItem WBSItem @relation(fields: [wbsItemId], references: [id], onDelete: Cascade)
+
+  @@index([wbsItemId])
+}
+
+model Requirement {
+  id         String   @id @default(cuid())
+  projectId  String
+  sortOrder  Int      @default(0)
+  category   String   @default("기능")   // 기능 | 비기능
+  classif    String?                      // 요구사항 분류
+  rfpNo      String?                      // RFP No.
+  subNo      String?                      // Sub No.
+  name       String                       // 요구사항명
+  subName    String?                      // 요구사항 세부명칭
+  detail     String?                      // 요구사항 세부내용
+  acceptance String   @default("수용")   // 수용 | 조건부수용 | 미수용
+  output     String?                      // 산출물 정보
+  updatedBy  String?                      // 최종수정자
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+}
+
+model TaskHistory {
+  id        String   @id @default(cuid())
+  taskId    String
+  field     String
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}

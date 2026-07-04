@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "WBSItem" ADD COLUMN "planEndDate" DATETIME;
+ALTER TABLE "WBSItem" ADD COLUMN "planStartDate" DATETIME;
