@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Requirement } from "@prisma/client";
-
-// Prisma 타입에 updatedBy가 없으므로 로컬 타입으로 확장
+// 로컬 타입 정의
 type ReqItem = {
   id: string;
   category: string;
