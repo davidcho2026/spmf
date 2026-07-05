@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
-  { label: "대시보드", href: "" },
+  { label: "대시보드", href: "", comingSoon: true },
   { label: "WBS", href: "/wbs" },
-  { label: "요구사항 정의서", href: "/requirements-def" },
-  { label: "요구사항 명세서", href: "/requirements" },
+  { label: "요구사항 정의서", href: "/requirements-def", tooltip: "제안요청서에 기재된 요구사항을 관리하는 화면입니다." },
+  { label: "IA 정의서", href: "/requirements", tooltip: "Information Architecture" },
   { label: "업무 TASK", href: "/tasks" },
+  { label: "산출물 관리", href: "", comingSoon: true },
 ];
 
 export function TopNav({ projectName, projectId }: { projectName: string; projectId: string }) {
@@ -40,18 +41,63 @@ export function TopNav({ projectName, projectId }: { projectName: string; projec
             const active = item.href === ""
               ? pathname === `/projects/${projectId}`
               : pathname === href || pathname.startsWith(href + "/");
+
+            if (item.comingSoon) {
+              return (
+                <div key={item.label} className="relative group">
+                  <span
+                    className="flex items-center h-[34px] px-[15px] rounded-[9px] text-[13.5px] font-semibold transition-colors cursor-not-allowed select-none"
+                    style={{ background: "transparent", color: "#c0c5d0" }}
+                  >
+                    {item.label}
+                  </span>
+                  <div
+                    className="absolute left-1/2 -translate-x-1/2 top-full mt-2 px-3 py-1.5 rounded-lg text-[12px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50"
+                    style={{ background: "#1e2330", color: "#ffffff" }}
+                  >
+                    준비중입니다
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 -top-1.5 w-0 h-0"
+                      style={{
+                        borderLeft: "6px solid transparent",
+                        borderRight: "6px solid transparent",
+                        borderBottom: "6px solid #1e2330",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            }
+
             return (
-              <Link
-                key={item.label}
-                href={href}
-                className="flex items-center h-[34px] px-[15px] rounded-[9px] text-[13.5px] font-semibold no-underline transition-colors"
-                style={{
-                  background: active ? "#eef0fe" : "transparent",
-                  color: active ? "#4338ca" : "#5a6172",
-                }}
-              >
-                {item.label}
-              </Link>
+              <div key={item.label} className="relative group">
+                <Link
+                  href={href}
+                  className="flex items-center h-[34px] px-[15px] rounded-[9px] text-[13.5px] font-semibold no-underline transition-colors"
+                  style={{
+                    background: active ? "#eef0fe" : "transparent",
+                    color: active ? "#4338ca" : "#5a6172",
+                  }}
+                >
+                  {item.label}
+                </Link>
+                {item.tooltip && (
+                  <div
+                    className="absolute left-1/2 -translate-x-1/2 top-full mt-2 px-3 py-1.5 rounded-lg text-[12px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50"
+                    style={{ background: "#1e2330", color: "#ffffff" }}
+                  >
+                    {item.tooltip}
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 -top-1.5 w-0 h-0"
+                      style={{
+                        borderLeft: "6px solid transparent",
+                        borderRight: "6px solid transparent",
+                        borderBottom: "6px solid #1e2330",
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
