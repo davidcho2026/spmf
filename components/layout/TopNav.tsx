@@ -27,10 +27,10 @@ export function TopNav({ projectName, projectId }: { projectName: string; projec
             className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-extrabold text-sm"
             style={{ background: "linear-gradient(135deg,#6366f1,#4338ca)" }}
           >
-            P
+            DC
           </div>
           <span className="font-extrabold text-[15px] tracking-tight" style={{ color: "#1e2330" }}>
-            PLANORA
+            sPMF
           </span>
         </Link>
 
