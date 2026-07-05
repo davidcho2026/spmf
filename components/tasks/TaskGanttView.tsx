@@ -1,6 +1,7 @@
 "use client";
 
 import type { Task } from "@prisma/client";
+import { computeTaskStatus } from "@/lib/taskStatus";
 
 const COL = 28;
 
@@ -53,17 +54,32 @@ function buildMonths(start: Date, count: number) {
   return months;
 }
 
-export function TaskGanttView({ tasks }: { tasks: Task[] }) {
+export function TaskGanttView({
+  tasks,
+  projectStartDate,
+  projectEndDate,
+}: {
+  tasks: Task[];
+  projectStartDate?: string | null;
+  projectEndDate?: string | null;
+}) {
   if (tasks.length === 0) {
     return <div className="px-7 pb-8 text-center py-16 text-sm" style={{ color: "#9298a8" }}>TASK가 없습니다.</div>;
   }
 
-  // 날짜 범위 계산
-  const allDates = tasks.flatMap((t) => [t.startDate, t.endDate]).filter(Boolean) as Date[];
-  if (allDates.length === 0) return null;
+  // 프로젝트 전체 기간 기준, 없으면 task 날짜 범위 사용
+  let minMs: number;
+  let maxMs: number;
+  if (projectStartDate && projectEndDate) {
+    minMs = new Date(projectStartDate).getTime();
+    maxMs = new Date(projectEndDate).getTime();
+  } else {
+    const allDates = tasks.flatMap((t) => [t.startDate, t.endDate]).filter(Boolean) as Date[];
+    if (allDates.length === 0) return null;
+    minMs = Math.min(...allDates.map((d) => new Date(d).getTime()));
+    maxMs = Math.max(...allDates.map((d) => new Date(d).getTime()));
+  }
 
-  const minMs = Math.min(...allDates.map((d) => new Date(d).getTime()));
-  const maxMs = Math.max(...allDates.map((d) => new Date(d).getTime()));
   const START = new Date(minMs - 3 * 86400000);
   START.setHours(0, 0, 0, 0);
   const END = new Date(maxMs + 5 * 86400000);
@@ -84,7 +100,7 @@ export function TaskGanttView({ tasks }: { tasks: Task[] }) {
     const e = new Date(task.endDate); e.setHours(0, 0, 0, 0);
     const si = Math.max(0, Math.round((s.getTime() - START.getTime()) / 86400000));
     const ei = Math.min(N - 1, Math.round((e.getTime() - START.getTime()) / 86400000));
-    const solid = BAR_SOLID[task.status] ?? "#c2c8d2";
+    const solid = BAR_SOLID[computeTaskStatus(task)] ?? "#c2c8d2";
     const soft = hexToRgba(solid, 0.22);
     return { left: si * COL, width: (ei - si + 1) * COL, solid, soft };
   }
@@ -112,7 +128,7 @@ export function TaskGanttView({ tasks }: { tasks: Task[] }) {
           {todayLeft >= 0 && todayLeft <= totalW && (
             <div className="ml-auto flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: "#e11d48" }}>
               <span className="inline-block w-0.5 h-3.5" style={{ background: "#e11d48" }} />
-              오늘 {today.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/\. /g, ".").replace(".", "")}
+              오늘 {today.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/\. /g, ".").replace(/\.$/, "")}
             </div>
           )}
         </div>

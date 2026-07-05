@@ -8,58 +8,27 @@ type Stats = {
 };
 
 export function TaskStatCards({ stats }: { stats: Stats }) {
+  const cards = [
+    { label: "총 건수", value: String(stats.total), unit: "건", color: "#1a1e2b", border: "#ebedf2" },
+    { label: "진척률",  value: String(stats.avg),   unit: "%",  color: "#1a1e2b", border: "#ebedf2" },
+    { label: "완료",    value: String(stats.done),  unit: "건", color: "#0d7a5f", border: "#ebedf2" },
+    { label: "진행중",  value: String(stats.doing), unit: "건", color: "#4338ca", border: "#ebedf2" },
+    { label: "예정",    value: String(stats.todo),  unit: "건", color: "#6b7280", border: "#ebedf2" },
+    { label: "지연",    value: String(stats.delay), unit: "건", color: "#c2620f", border: "#ebedf2" },
+  ];
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 px-7 pb-5">
-      {/* 전체 진행률 */}
-      <div className="bg-white border rounded-[13px] p-[15px_17px]" style={{ borderColor: "#ebedf2" }}>
-        <div className="text-xs font-semibold mb-2" style={{ color: "#8b92a3" }}>전체 진행률</div>
-        <div className="flex items-baseline gap-1">
-          <span className="text-[26px] font-extrabold" style={{ color: "#1a1e2b" }}>{stats.avg}</span>
-          <span className="text-sm font-bold" style={{ color: "#8b92a3" }}>%</span>
+    <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 px-7 pb-5">
+      {cards.map(({ label, value, unit, color, border }) => (
+        <div key={label} className="bg-white border rounded-[13px] flex items-center justify-between gap-3"
+          style={{ borderColor: border, height: 68, paddingLeft: 30, paddingRight: 30 }}>
+          <span className="text-[18px] font-semibold shrink-0" style={{ color: "#1a1e2b" }}>{label}</span>
+          <div className="flex items-baseline gap-1">
+            <span className="text-[24px] font-extrabold leading-none" style={{ color }}>{value}</span>
+            <span className="text-[11px] font-bold" style={{ color: "#8b92a3" }}>{unit}</span>
+          </div>
         </div>
-        <div className="mt-2.5 h-1.5 rounded-full overflow-hidden" style={{ background: "#eef0f4" }}>
-          <div
-            className="h-full rounded-full transition-all"
-            style={{ width: `${stats.avg}%`, background: "linear-gradient(90deg,#6366f1,#4f46e5)" }}
-          />
-        </div>
-      </div>
-
-      {/* 완료 */}
-      <div className="bg-white border rounded-[13px] p-[15px_17px]" style={{ borderColor: "#ebedf2" }}>
-        <div className="text-xs font-semibold mb-2" style={{ color: "#8b92a3" }}>완료</div>
-        <div className="flex items-center gap-2">
-          <span className="text-[26px] font-extrabold" style={{ color: "#0d7a5f" }}>{stats.done}</span>
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#16a37f" }} />
-        </div>
-      </div>
-
-      {/* 진행중 */}
-      <div className="bg-white border rounded-[13px] p-[15px_17px]" style={{ borderColor: "#ebedf2" }}>
-        <div className="text-xs font-semibold mb-2" style={{ color: "#8b92a3" }}>진행중</div>
-        <div className="flex items-center gap-2">
-          <span className="text-[26px] font-extrabold" style={{ color: "#4338ca" }}>{stats.doing}</span>
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#4f46e5" }} />
-        </div>
-      </div>
-
-      {/* 예정 */}
-      <div className="bg-white border rounded-[13px] p-[15px_17px]" style={{ borderColor: "#ebedf2" }}>
-        <div className="text-xs font-semibold mb-2" style={{ color: "#8b92a3" }}>예정</div>
-        <div className="flex items-center gap-2">
-          <span className="text-[26px] font-extrabold" style={{ color: "#6b7280" }}>{stats.todo}</span>
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#c2c8d2" }} />
-        </div>
-      </div>
-
-      {/* 지연 */}
-      <div className="bg-white border rounded-[13px] p-[15px_17px]" style={{ borderColor: "#f3d9c9" }}>
-        <div className="text-xs font-semibold mb-2" style={{ color: "#c2620f" }}>지연</div>
-        <div className="flex items-center gap-2">
-          <span className="text-[26px] font-extrabold" style={{ color: "#c2620f" }}>{stats.delay}</span>
-          <span className="w-2.5 h-2.5 rounded-full" style={{ background: "#f5920b" }} />
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

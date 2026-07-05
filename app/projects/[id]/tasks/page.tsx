@@ -8,16 +8,22 @@ export default async function TasksPage({ params }: { params: Promise<{ id: stri
   const project = await prisma.project.findUnique({ where: { id } });
   if (!project) notFound();
 
-  const tasks = await prisma.task.findMany({
-    where: { projectId: id },
-    orderBy: { createdAt: "asc" },
-  });
+  const [tasks, wbsItems] = await Promise.all([
+    prisma.task.findMany({ where: { projectId: id }, orderBy: { createdAt: "asc" } }),
+    prisma.wBSItem.findMany({ where: { projectId: id }, select: { startDate: true, endDate: true } }),
+  ]);
+
+  const wbsDates = wbsItems.flatMap((w) => [w.startDate, w.endDate]).filter(Boolean) as Date[];
+  const wbsStartDate = wbsDates.length ? new Date(Math.min(...wbsDates.map((d) => d.getTime()))).toISOString() : null;
+  const wbsEndDate   = wbsDates.length ? new Date(Math.max(...wbsDates.map((d) => d.getTime()))).toISOString() : null;
 
   return (
     <TaskPageClient
       initialTasks={tasks}
       projectId={id}
       projectName={project.name}
+      projectStartDate={wbsStartDate}
+      projectEndDate={wbsEndDate}
     />
   );
 }

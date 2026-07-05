@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import type { Task } from "@prisma/client";
 import { TaskStatCards } from "./TaskStatCards";
 import { TaskListView } from "./TaskListView";
 import { TaskGanttView } from "./TaskGanttView";
 import { TaskFormModal } from "./TaskFormModal";
+import { computeTaskStatus } from "@/lib/taskStatus";
 
 function computeStats(tasks: Task[]) {
-  const done = tasks.filter((t) => t.status === "done").length;
-  const doing = tasks.filter((t) => t.status === "doing").length;
-  const todo = tasks.filter((t) => t.status === "todo").length;
-  const delay = tasks.filter((t) => t.status === "delay").length;
+  const statuses = tasks.map((t) => computeTaskStatus(t));
+  const done  = statuses.filter((s) => s === "done").length;
+  const doing = statuses.filter((s) => s === "doing").length;
+  const todo  = statuses.filter((s) => s === "todo").length;
+  const delay = statuses.filter((s) => s === "delay").length;
   const avg = tasks.length ? Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length) : 0;
   return { total: tasks.length, done, doing, todo, delay, avg };
 }
@@ -22,38 +24,38 @@ export function TaskPageClient({
   initialTasks,
   projectId,
   projectName,
+  projectStartDate,
+  projectEndDate,
 }: {
   initialTasks: Task[];
   projectId: string;
   projectName: string;
+  projectStartDate: string | null;
+  projectEndDate: string | null;
 }) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [view, setView] = useState<View>("list");
   const [editTask, setEditTask] = useState<Task | undefined>();
   const [showForm, setShowForm] = useState(false);
 
+  // 공통 필터 state
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("전체");
+  const [assigneeFilter, setAssigneeFilter] = useState("전체");
+
   const stats = computeStats(tasks);
+  const assignees = ["전체", ...Array.from(new Set(tasks.map((t) => t.assignee).filter(Boolean) as string[]))];
+
+  const filteredTasks = useMemo(() => tasks.filter((t) => {
+    const matchSearch = !search || t.name.includes(search) || (t.assignee ?? "").includes(search);
+    const matchStatus = statusFilter === "전체" || computeTaskStatus(t) === statusFilter;
+    const matchAssignee = assigneeFilter === "전체" || t.assignee === assigneeFilter;
+    return matchSearch && matchStatus && matchAssignee;
+  }), [tasks, search, statusFilter, assigneeFilter]);
 
   function openCreate() { setEditTask(undefined); setShowForm(true); }
   function openEdit(task: Task) { setEditTask(task); setShowForm(true); }
   function closeForm() { setShowForm(false); setEditTask(undefined); }
-
-  async function handleStatusChange(taskId: string, status: string) {
-    const prev = tasks;
-    setTasks((ts) => ts.map((t) => (t.id === taskId ? { ...t, status } : t)));
-    try {
-      const res = await fetch(`/api/projects/${projectId}/tasks/${taskId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
-      });
-      if (!res.ok) throw new Error();
-      const updated: Task = await res.json();
-      setTasks((ts) => ts.map((t) => (t.id === updated.id ? updated : t)));
-    } catch {
-      setTasks(prev);
-    }
-  }
 
   async function handleSubmit(form: Partial<Task>) {
     if (editTask) {
@@ -126,10 +128,61 @@ export function TaskPageClient({
 
       <TaskStatCards stats={stats} />
 
+      {/* 공통 필터 바 */}
+      <div className="flex flex-wrap items-center gap-2.5 px-7 pb-4">
+        <div className="flex items-center gap-2 flex-1 min-w-[180px] max-w-xs h-10 px-3 rounded-[10px] border"
+          style={{ background: "#fff", borderColor: "#e2e5ec" }}>
+          <span className="text-sm" style={{ color: "#a5abba" }}>🔍</span>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="TASK명 · 담당자 검색"
+            className="flex-1 text-[13px] outline-none bg-transparent"
+            style={{ color: "#242a38" }}
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="h-10 px-3.5 rounded-[10px] border text-[13px] font-semibold outline-none"
+          style={{ background: "#fff", borderColor: "#e2e5ec", color: "#4b5162" }}
+        >
+          <option value="전체">전체 상태</option>
+          <option value="done">완료</option>
+          <option value="doing">진행중</option>
+          <option value="todo">예정</option>
+          <option value="delay">지연</option>
+        </select>
+        <select
+          value={assigneeFilter}
+          onChange={(e) => setAssigneeFilter(e.target.value)}
+          className="h-10 px-3.5 rounded-[10px] border text-[13px] font-semibold outline-none"
+          style={{ background: "#fff", borderColor: "#e2e5ec", color: "#4b5162" }}
+        >
+          {assignees.map((a) => <option key={a} value={a}>{a === "전체" ? "담당자" : a}</option>)}
+        </select>
+        {(search || statusFilter !== "전체" || assigneeFilter !== "전체") && (
+          <button
+            onClick={() => { setSearch(""); setStatusFilter("전체"); setAssigneeFilter("전체"); }}
+            className="h-10 px-3.5 rounded-[10px] border text-[13px] font-semibold"
+            style={{ background: "#fff", borderColor: "#e2e5ec", color: "#e11d48" }}
+          >
+            초기화
+          </button>
+        )}
+        <span className="text-[12.5px] font-semibold ml-1" style={{ color: "#9298a8" }}>
+          {filteredTasks.length} / {tasks.length}건
+        </span>
+      </div>
+
       {view === "list" ? (
-        <TaskListView tasks={tasks} onStatusChange={handleStatusChange} onEdit={openEdit} />
+        <TaskListView tasks={filteredTasks} onEdit={openEdit} />
       ) : (
-        <TaskGanttView tasks={tasks} />
+        <TaskGanttView
+          tasks={filteredTasks}
+          projectStartDate={projectStartDate}
+          projectEndDate={projectEndDate}
+        />
       )}
 
       {showForm && (

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Task } from "@prisma/client";
+import { computeTaskStatus } from "@/lib/taskStatus";
 
 const PHASES = ["기획", "분석", "설계", "개발", "테스트", "운영"];
 const ASSIGNEES = ["김서준", "이지우", "박하은", "최도윤", "정유나"];
@@ -12,18 +13,16 @@ function toDateInput(d: Date | null | undefined) {
 }
 
 type FormData = {
-  name: string; phase: string; assignee: string;
-  priority: string; status: string; progress: number;
+  name: string; assignee: string;
+  priority: string; progress: number;
   startDate: string; endDate: string; description: string;
 };
 
 function buildForm(task?: Task): FormData {
   return {
     name: task?.name ?? "",
-    phase: task?.phase ?? "",
     assignee: task?.assignee ?? "",
     priority: task?.priority ?? "보통",
-    status: task?.status ?? "todo",
     progress: task?.progress ?? 0,
     startDate: toDateInput(task?.startDate),
     endDate: toDateInput(task?.endDate),
@@ -56,10 +55,8 @@ export function TaskFormModal({
     setLoading(true);
     await onSubmit({
       name: form.name.trim(),
-      phase: form.phase || null,
       assignee: form.assignee || null,
       priority: form.priority,
-      status: form.status,
       progress: Number(form.progress),
       startDate: form.startDate ? new Date(form.startDate) : null,
       endDate: form.endDate ? new Date(form.endDate) : null,
@@ -94,33 +91,22 @@ export function TaskFormModal({
         <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4 overflow-y-auto">
           {/* TASK명 */}
           <div>
-            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>TASK명 *</label>
+            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>TASK명 *</label>
             <input value={form.name} onChange={(e) => f("name", e.target.value)} placeholder="TASK명을 입력하세요" required
               className="w-full h-10 px-3.5 rounded-[10px] border text-[13.5px] outline-none" style={{ borderColor: "#e2e5ec", color: "#242a38" }} />
           </div>
 
-          {/* 단계 / 담당자 */}
+          {/* 담당자 / 우선순위 / 상태 / 진척률 */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>단계</label>
-              <select value={form.phase} onChange={(e) => f("phase", e.target.value)} className={inputCls} style={inputStyle}>
-                <option value="">-</option>
-                {PHASES.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>담당자</label>
+              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>담당자</label>
               <select value={form.assignee} onChange={(e) => f("assignee", e.target.value)} className={inputCls} style={inputStyle}>
                 <option value="">-</option>
                 {ASSIGNEES.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
-          </div>
-
-          {/* 우선순위 / 상태 */}
-          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>우선순위</label>
+              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>우선순위</label>
               <select value={form.priority} onChange={(e) => f("priority", e.target.value)} className={inputCls} style={inputStyle}>
                 <option value="높음">높음</option>
                 <option value="보통">보통</option>
@@ -128,35 +114,61 @@ export function TaskFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>상태</label>
-              <select value={form.status} onChange={(e) => f("status", e.target.value)} className={inputCls} style={inputStyle}>
-                <option value="todo">예정</option>
-                <option value="doing">진행중</option>
-                <option value="done">완료</option>
-                <option value="delay">지연</option>
-              </select>
+              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>진행상태</label>
+              {(() => {
+                const STATUS_MAP = {
+                  done:  { label: "완료",  bg: "#e6f6f0", fg: "#0d7a5f" },
+                  doing: { label: "진행중", bg: "#eaecfe", fg: "#4338ca" },
+                  todo:  { label: "예정",  bg: "#eef1f5", fg: "#6b7280" },
+                  delay: { label: "지연",  bg: "#fdeede", fg: "#c2620f" },
+                };
+                const autoStatus = computeTaskStatus({
+                  progress: Number(form.progress),
+                  startDate: form.startDate ? new Date(form.startDate) : null,
+                  endDate:   form.endDate   ? new Date(form.endDate)   : null,
+                });
+                const st = STATUS_MAP[autoStatus];
+                return (
+                  <div className="w-full h-10 px-3 rounded-[10px] border flex items-center"
+                    title="처리기간 기준 자동 산정"
+                    style={{ borderColor: "#e2e5ec", background: "#f8f9fb" }}>
+                    <span className="text-[13px] font-bold" style={{ color: st.fg }}>{st.label}</span>
+                  </div>
+                );
+              })()}
+            </div>
+            <div>
+              <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>진척률 (%)</label>
+              <input
+                type="number" min={0} max={100} step={1}
+                value={form.progress}
+                onChange={(e) => f("progress", Math.min(100, Math.max(0, Number(e.target.value))))}
+                className={inputCls}
+                style={inputStyle}
+                placeholder="0 ~ 100"
+              />
             </div>
           </div>
 
-          {/* 기간 */}
+          {/* 처리기간 */}
           <div>
-            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>기간</label>
+            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>처리기간</label>
             <div className="grid grid-cols-2 gap-3">
               <input type="date" value={form.startDate} onChange={(e) => f("startDate", e.target.value)} className={inputCls} style={inputStyle} />
               <input type="date" value={form.endDate} onChange={(e) => f("endDate", e.target.value)} className={inputCls} style={inputStyle} />
             </div>
           </div>
 
-          {/* 진척률 */}
+          {/* 상세내용 */}
           <div>
-            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#6b7280" }}>진척률 (%)</label>
-            <input
-              type="number" min={0} max={100} step={1}
-              value={form.progress}
-              onChange={(e) => f("progress", Math.min(100, Math.max(0, Number(e.target.value))))}
-              className={inputCls}
-              style={inputStyle}
-              placeholder="0 ~ 100"
+            <label className="text-xs font-bold mb-1.5 block" style={{ color: "#000000" }}>상세내용</label>
+            <textarea
+              value={form.description}
+              onChange={(e) => f("description", e.target.value)}
+              placeholder="TASK 상세내용을 입력하세요"
+              rows={5}
+              className="w-full px-3 py-2.5 rounded-[10px] border text-[13px] outline-none resize-none"
+              style={{ borderColor: "#e2e5ec", color: "#4b5162", lineHeight: 1.6 }}
             />
           </div>
 

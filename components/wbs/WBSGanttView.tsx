@@ -111,7 +111,7 @@ export function WBSGanttView({ items }: { items: WBSItem[] }) {
           {todayLeft >= 0 && todayLeft <= totalW && (
             <div className="ml-auto flex items-center gap-1.5 text-[12.5px] font-bold" style={{ color: "#e11d48" }}>
               <span className="inline-block w-0.5 h-3.5" style={{ background: "#e11d48" }} />
-              오늘 {today.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/\. /g, ".").replace(".", "")}
+              오늘 {today.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/\. /g, ".").replace(/\.$/, "")}
             </div>
           )}
         </div>
