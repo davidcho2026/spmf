@@ -13,7 +13,7 @@ export default async function TasksPage({ params }: { params: Promise<{ id: stri
     prisma.wBSItem.findMany({ where: { projectId: id }, select: { startDate: true, endDate: true } }),
   ]);
 
-  const wbsDates = wbsItems.flatMap((w) => [w.startDate, w.endDate]).filter(Boolean) as Date[];
+  const wbsDates = wbsItems.flatMap((w: { startDate: Date | null; endDate: Date | null }) => [w.startDate, w.endDate]).filter(Boolean) as Date[];
   const wbsStartDate = wbsDates.length ? new Date(Math.min(...wbsDates.map((d) => d.getTime()))).toISOString() : null;
   const wbsEndDate   = wbsDates.length ? new Date(Math.max(...wbsDates.map((d) => d.getTime()))).toISOString() : null;
 
