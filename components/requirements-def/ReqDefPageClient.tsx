@@ -86,11 +86,11 @@ export function ReqDefPageClient({
         <div className="flex items-center gap-2 mb-1 text-xs font-semibold" style={{ color: "#a0a8bb" }}>
           <span>{projectName}</span>
           <span>›</span>
-          <span>요구사항 정의서</span>
+          <span>과업 요구사항</span>
         </div>
         <div className="flex items-center gap-3.5 flex-wrap">
           <h1 className="text-[22px] font-extrabold tracking-tight" style={{ color: "#1a1e2b" }}>
-            요구사항 정의서
+            과업 요구사항
           </h1>
           <span className="inline-flex items-center justify-center h-6 min-w-[30px] px-2 rounded-full text-[12px] font-bold"
             style={{ background: "#eef0fe", color: "#4338ca" }}>

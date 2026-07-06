@@ -20,6 +20,7 @@ model Project {
   wbsItems          WBSItem[]
   requirements      Requirement[]
   requirementSpecs  RequirementSpec[]
+  deliverables      Deliverable[]
 }
 
 model Task {
@@ -131,6 +132,22 @@ model RequirementSpec {
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
+  @@index([projectId, sortOrder])
+}
+
+model Deliverable {
+  id           String   @id @default(cuid())
+  projectId    String
+  sortOrder    Int      @default(0)
+  name         String                      // 산출물명
+  description  String?                     // 산출물 설명
+  templateFile String?                     // 샘플서식 JSON: {name, url}
+  outputFile   String?                     // 산출물 파일 JSON: {name, url}
+  outputLink   String?                     // 외부 링크 URL
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   @@index([projectId, sortOrder])
 }
 

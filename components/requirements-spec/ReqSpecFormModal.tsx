@@ -138,7 +138,7 @@ export function ReqSpecFormModal({
         <div className="flex items-center justify-between px-6 py-5 border-b shrink-0" style={{ borderColor: "#eef0f4" }}>
           <div className="flex items-center gap-3">
             <span className="text-[16px] font-extrabold" style={{ color: "#000000" }}>
-              {isEdit ? "IA 정의서 수정" : "IA 정의서 등록"}
+              {isEdit ? "요구사항 명세서 수정" : "요구사항 명세서 등록"}
             </span>
             {isEdit && (
               <span className="text-[12px] font-bold px-2.5 py-1 rounded-[7px]"

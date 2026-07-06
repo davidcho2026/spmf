@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 const NAV_ITEMS = [
   { label: "대시보드", href: "", comingSoon: true },
   { label: "WBS", href: "/wbs" },
-  { label: "요구사항 정의서", href: "/requirements-def", tooltip: "제안요청서에 기재된 요구사항을 관리하는 화면입니다." },
-  { label: "IA 정의서", href: "/requirements", tooltip: "Information Architecture" },
+  { label: "과업 요구사항", href: "/requirements-def", tooltip: "제안요청서에 기재된 요구사항을 관리하는 화면입니다." },
+  { label: "요구사항 명세서", href: "/requirements", tooltip: "요구사항 명세서" },
   { label: "업무 TASK", href: "/tasks" },
-  { label: "산출물 관리", href: "", comingSoon: true },
+  { label: "산출물 관리", href: "/deliverables" },
 ];
 
 export function TopNav({ projectName, projectId }: { projectName: string; projectId: string }) {
